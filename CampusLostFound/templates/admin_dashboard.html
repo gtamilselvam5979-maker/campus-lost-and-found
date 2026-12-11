@@ -1,0 +1,303 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+    <div>
+        <h1>Admin Dashboard</h1>
+        <p class="muted">Welcome, {{ admin_name }}. Manage campus activity.</p>
+    </div>
+    <span class="badge active">Administrator</span>
+</div>
+
+<!-- Dashboard Statistics -->
+<div class="grid" style="margin:22px 0;">
+
+    <div class="card">
+        <div class="stat">{{ total_users }}</div>
+        <div class="stat-label">Total Students</div>
+    </div>
+
+    <div class="card">
+        <div class="stat">{{ total_items }}</div>
+        <div class="stat-label">Total Items</div>
+    </div>
+
+    <div class="card">
+        <div class="stat">{{ active_items }}</div>
+        <div class="stat-label">Active Items</div>
+    </div>
+
+    <div class="card">
+        <div class="stat">{{ total_claims }}</div>
+        <div class="stat-label">Total Claims</div>
+    </div>
+
+    <div class="card">
+        <div class="stat">{{ pending_claims }}</div>
+        <div class="stat-label">Pending Claims</div>
+    </div>
+
+</div>
+
+<!-- Lost and Found Overview -->
+<div class="grid">
+
+    <section class="panel">
+        <h2>Lost vs Found</h2>
+
+        <div class="chart-bars">
+
+            <div class="bar-row">
+                <span>Lost</span>
+
+                <div class="bar-track">
+                    <div class="bar-fill"
+                         style="width:{{ (lost_items / total_items * 100) if total_items else 0 }}%">
+                    </div>
+                </div>
+
+                <b>{{ lost_items }}</b>
+            </div>
+
+            <div class="bar-row">
+                <span>Found</span>
+
+                <div class="bar-track">
+                    <div class="bar-fill"
+                         style="width:{{ (found_items / total_items * 100) if total_items else 0 }}%">
+                    </div>
+                </div>
+
+                <b>{{ found_items }}</b>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Feedback Overview</h2>
+
+        <div class="stat">{{ average_rating }} / 5</div>
+
+        <p class="muted">Average student rating</p>
+
+        <p>
+            <b>{{ feedback_rows|length }}</b>
+            feedback submissions
+        </p>
+    </section>
+
+</div>
+
+<!-- Student Details -->
+<h2 class="section-title">Student Details</h2>
+
+<div class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user['id'] }}</td>
+                <td>{{ user['name'] }}</td>
+                <td>{{ user['email'] }}</td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="3">No students found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- All Items -->
+<h2 class="section-title">All Lost &amp; Found Items</h2>
+
+<div class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Photo</th>
+                <th>Item</th>
+                <th>Type</th>
+                <th>Owner</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in items %}
+            <tr>
+
+                <td>{{ item['id'] }}</td>
+
+                <td>
+                    {% if item['image_filename'] %}
+                    <img
+                        src="{{ url_for('uploaded_file', filename=item['image_filename']) }}"
+                        alt="Item"
+                        width="55">
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+
+                <td>{{ item['item_name'] }}</td>
+                <td>{{ item['item_type'] }}</td>
+                <td>{{ item['owner_name'] }}</td>
+                <td>{{ item['location'] }}</td>
+
+                <td>
+                    <span class="badge {{ item['status']|lower }}">
+                        {{ item['status'] }}
+                    </span>
+                </td>
+
+                <td>
+                    {% if item['status'] == 'active' %}
+
+                    <form method="POST"
+                          action="{{ url_for('deactivate_item', item_id=item['id']) }}">
+                        <button class="btn btn-danger" type="submit">
+                            Deactivate
+                        </button>
+                    </form>
+
+                    {% elif item['status'] == 'inactive' %}
+
+                    <form method="POST"
+                          action="{{ url_for('activate_item', item_id=item['id']) }}">
+                        <button class="btn btn-success" type="submit">
+                            Activate
+                        </button>
+                    </form>
+
+                    {% else %}
+                    Not available
+                    {% endif %}
+                </td>
+
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="8">No items found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- All Claim Requests -->
+<h2 class="section-title">All Claim Requests</h2>
+
+<div class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Item</th>
+                <th>Claimant</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for claim in claims %}
+            <tr>
+                <td>{{ claim['id'] }}</td>
+                <td>{{ claim['item_name'] }}</td>
+                <td>{{ claim['claimant_name'] }}</td>
+                <td>{{ claim['message'] }}</td>
+
+                <td>
+                    <span class="badge {{ claim['status']|lower }}">
+                        {{ claim['status'] }}
+                    </span>
+                </td>
+
+                <td>{{ claim['created_at'] }}</td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="6">No claims found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Student Feedback -->
+<h2 class="section-title">Student Feedback</h2>
+
+<div class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Rating</th>
+                <th>Feedback</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for f in feedback_rows %}
+            <tr>
+                <td>{{ f['student_name'] }}</td>
+                <td>{{ f['rating'] }}/5</td>
+                <td>{{ f['message'] }}</td>
+                <td>{{ f['created_at'] }}</td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="4">No feedback received.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- QR Verification -->
+<div class="panel" style="margin:20px 0;">
+    <h2>QR Verification</h2>
+
+    <a class="btn btn-primary" href="{{ url_for('qr_scanner') }}">
+        QR Verification Scanner
+    </a>
+</div>
+
+
+{% if session.get('role') == 'staff' %}
+<div class="card" style="margin-top:20px;">
+    <h2>QR Verification</h2>
+    <p class="muted">
+        Scan and verify approved item claim QR codes.
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('qr_scanner') }}">
+        Open QR Scanner
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

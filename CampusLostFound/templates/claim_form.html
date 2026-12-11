@@ -1,0 +1,41 @@
+
+{% extends "base.html" %}
+
+{% block title %}Submit Claim{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <h1>Claim Found Item</h1>
+
+    <h3>{{ item['item_name'] }}</h3>
+    <p><b>Description:</b> {{ item['description'] }}</p>
+    <p><b>Category:</b> {{ item['category'] }}</p>
+    <p><b>Location:</b> {{ item['location'] }}</p>
+
+    <form method="POST"
+          action="{{ url_for('claim_item', item_id=item['id']) }}">
+
+        <label for="message">Why is this item yours?</label>
+
+        <textarea
+            id="message"
+            name="message"
+            rows="5"
+            maxlength="1000"
+            required
+            placeholder="Enter details to help verify your claim">
+        </textarea>
+
+        <div class="actions">
+            <button class="btn btn-primary" type="submit">
+                Submit Claim
+            </button>
+
+            <a class="btn btn-secondary"
+               href="{{ url_for('items') }}">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

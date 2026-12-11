@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Browse Items{% endblock %}
+{% block content %}
+<h1>Lost & Found Items</h1>
+<p class="muted">Search using one or more filters.</p>
+<form class="panel search-panel" method="GET" action="{{ url_for('items') }}">
+    <div class="form-row">
+        <div><label>Keyword</label><input name="search" value="{{ filters.search }}" placeholder="Item name or description"></div>
+        <div><label>Type</label><select name="type"><option value="">All</option><option value="Lost" {% if filters.type == 'Lost' %}selected{% endif %}>Lost</option><option value="Found" {% if filters.type == 'Found' %}selected{% endif %}>Found</option></select></div>
+        <div><label>Category</label><select name="category"><option value="">All categories</option>{% for c in ['Electronics','Accessories','Books','Documents','Others'] %}<option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+        <div><label>Location</label><input name="location" value="{{ filters.location }}" placeholder="Building / place"></div>
+        <div><label>Date from</label><input type="date" name="date_from" value="{{ filters.date_from }}"></div>
+        <div><label>Date to</label><input type="date" name="date_to" value="{{ filters.date_to }}"></div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" type="submit">Apply Filters</button><a class="btn btn-secondary" href="{{ url_for('items') }}">Clear</a></div>
+</form>
+
+<div class="item-grid">
+{% for item in items %}
+    <article class="item-card">
+        {% if item['image_filename'] %}<img src="{{ url_for('uploaded_file', filename=item['image_filename']) }}" alt="Item photo">{% else %}<div style="height:180px;background:#e2e8f0;display:grid;place-items:center;color:#64748b">No photo</div>{% endif %}
+        <div class="item-content">
+            <span class="badge">{{ item['item_type'] }}</span>
+            <h3>{{ item['item_name'] }}</h3>
+            <p class="muted">{{ item['description'] }}</p>
+            <p><b>Category:</b> {{ item['category'] }}</p>
+            <p><b>Location:</b> {{ item['location'] }}</p>
+            <p><b>Date:</b> {{ item['item_date'] }}</p>
+            {% if item['item_type'] == 'Found' and item['user_id'] != session['user_id'] %}
+                <a class="btn btn-primary" href="{{ url_for('claim_item', item_id=item['id']) }}">Claim Item</a>
+            {% endif %}
+        </div>
+    </article>
+{% else %}
+    <div class="empty">No matching items found. Try changing your filters.</div>
+{% endfor %}
+</div>
+{% endblock %}

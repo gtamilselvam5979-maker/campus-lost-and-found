@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap">
+    <div><h1>Notifications</h1><p class="muted">Updates about claims and your account.</p></div>
+    <form method="POST" action="{{ url_for('mark_all_notifications_read') }}"><button class="btn btn-secondary">Mark all as read</button></form>
+</div>
+{% for n in notifications %}
+<div class="notification {% if not n['is_read'] %}unread{% endif %}">
+    <div style="display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap">
+        <b>{{ n['title'] }}</b><small class="muted">{{ n['created_at'] }}</small>
+    </div>
+    <p>{{ n['message'] }}</p>
+    {% if not n['is_read'] %}
+    <form method="POST" action="{{ url_for('mark_notification_read', notification_id=n['id']) }}"><button class="btn btn-secondary">Mark as read</button></form>
+    {% else %}<span class="badge">Read</span>{% endif %}
+</div>
+{% else %}<div class="empty">You do not have any notifications yet.</div>{% endfor %}
+{% endblock %}

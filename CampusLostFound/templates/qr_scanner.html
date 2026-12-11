@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QR Verification Scanner</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+    <div class="container">
+        <h2>Campus QR Verification</h2>
+        <p>Authorized Admin / Staff</p>
+
+        <div id="reader" style="max-width:450px;"></div>
+
+        <p id="result">Waiting for QR scan...</p>
+
+        <button id="startButton">Start Scanner</button>
+        <button id="stopButton">Stop Scanner</button>
+
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    </div>
+
+<script>
+let scanner = null;
+let processing = false;
+
+async function verifyToken(token) {
+    if (processing) return;
+    processing = true;
+
+    const result = document.getElementById("result");
+    result.textContent = "Verifying QR code...";
+
+    try {
+        const response = await fetch("/api/verify-qr", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            credentials: "same-origin",
+            body: JSON.stringify({token: token})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            result.textContent = data.message || "Verification failed.";
+            processing = false;
+            return;
+        }
+
+        result.textContent =
+            "SUCCESS: " + data.message + " Item: " + data.item;
+
+        if (scanner) {
+            await scanner.stop();
+        }
+
+    } catch (error) {
+        result.textContent = "Scanner error. Please try again.";
+        processing = false;
+    }
+}
+
+document.getElementById("startButton").onclick = async function () {
+    if (!window.Html5Qrcode) {
+        document.getElementById("result").textContent =
+            "QR scanner library could not load.";
+        return;
+    }
+
+    processing = false;
+    scanner = new Html5Qrcode("reader");
+
+    try {
+        await scanner.start(
+            {facingMode: "environment"},
+            {fps: 10, qrbox: {width: 250, height: 250}},
+            verifyToken,
+            function () {}
+        );
+        document.getElementById("result").textContent =
+            "Camera started. Scan a claim QR code.";
+    } catch (error) {
+        document.getElementById("result").textContent =
+            "Camera unavailable. Check camera permission.";
+    }
+};
+
+document.getElementById("stopButton").onclick = async function () {
+    if (scanner && scanner.isScanning) {
+        await scanner.stop();
+        document.getElementById("result").textContent =
+            "Scanner stopped.";
+    }
+};
+</script>
+</body>
+</html>

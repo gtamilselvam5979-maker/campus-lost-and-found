@@ -1,0 +1,60 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Claims{% endblock %}
+
+{% block content %}
+
+<h1>My Claim Requests</h1>
+
+<div class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Location</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>QR Verification</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for claim in claims %}
+            <tr>
+                <td>{{ claim['item_name'] }}</td>
+                <td>{{ claim['location'] }}</td>
+                <td>{{ claim['message'] }}</td>
+
+                <td>
+                    <span class="badge {{ claim['status']|lower }}">
+                        {{ claim['status'] }}
+                    </span>
+                </td>
+
+                <td>{{ claim['created_at'] }}</td>
+
+                <td>
+                    {% if claim['status'] == 'Approved' and not claim['qr_verified'] %}
+                        <a href="{{ url_for('claim_qr', claim_id=claim['id']) }}">
+                            View QR Code
+                        </a>
+                    {% elif claim['qr_verified'] %}
+                        Item Recovered ✓
+                    {% else %}
+                        Not Available
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="6">You have not submitted any claims.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

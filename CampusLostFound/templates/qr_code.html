@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Claim QR Code</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Campus Lost & Found</h2>
+        <h3>Claim Verification QR</h3>
+
+        <p>Claim ID: {{ claim.id }}</p>
+        <p>Show this QR code to authorized campus staff.</p>
+
+        <img
+            src="{{ url_for('claim_qr_image', claim_id=claim.id) }}"
+            alt="Claim QR Code"
+            style="width:260px;max-width:100%;">
+
+        <p>QR code can only be used once.</p>
+
+        <a href="{{ url_for('my_claims') }}">Back to My Claims</a>
+    </div>
+</body>
+</html>

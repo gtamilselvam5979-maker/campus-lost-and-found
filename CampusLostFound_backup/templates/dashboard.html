@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h1>Welcome, {{ session.get('user_name') }}!</h1>
+<p class="muted">Your campus activity at a glance.</p>
+<div class="grid" style="margin:22px 0">
+    <div class="card"><div class="stat">{{ my_items }}</div><div class="stat-label">Items you reported</div></div>
+    <div class="card"><div class="stat">{{ my_claims }}</div><div class="stat-label">Claims you submitted</div></div>
+    <div class="card"><div class="stat">{{ unread_notification_count }}</div><div class="stat-label">Unread notifications</div></div>
+</div>
+<div class="grid">
+    <a class="card" href="{{ url_for('report_item') }}"><h3>＋ Report Lost / Found</h3><p class="muted">Add an item report.</p></a>
+    <a class="card" href="{{ url_for('items') }}"><h3>⌕ Browse Items</h3><p class="muted">Search campus listings.</p></a>
+    <a class="card" href="{{ url_for('claim_requests') }}"><h3>Claim Requests</h3><p class="muted">Review requests on your items.</p></a>
+    <a class="card" href="{{ url_for('my_claims') }}"><h3>My Claims</h3><p class="muted">Track your claim status.</p></a>
+    <a class="card" href="{{ url_for('profile') }}"><h3>My Profile</h3><p class="muted">Update your name.</p></a>
+    <a class="card" href="{{ url_for('feedback') }}"><h3>Send Feedback</h3><p class="muted">Share your experience.</p></a>
+</div>
+{% endblock %}

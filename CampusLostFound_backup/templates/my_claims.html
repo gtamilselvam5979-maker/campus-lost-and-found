@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}My Claims{% endblock %}
+{% block content %}
+<h1>My Claim Requests</h1>
+<div class="panel table-wrap">
+<table><thead><tr><th>Item</th><th>Location</th><th>Message</th><th>Status</th><th>Date</th></tr></thead><tbody>
+{% for claim in claims %}
+<tr><td>{{ claim['item_name'] }}</td><td>{{ claim['location'] }}</td><td>{{ claim['message'] }}</td><td><span class="badge {{ claim['status']|lower }}">{{ claim['status'] }}</span></td><td>{{ claim['created_at'] }}</td></tr>
+{% else %}<tr><td colspan="5">You have not submitted any claims.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endblock %}

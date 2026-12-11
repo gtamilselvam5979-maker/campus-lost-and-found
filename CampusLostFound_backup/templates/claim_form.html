@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Claim Item{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>Claim Found Item</h1>
+    <h3>{{ item['item_name'] }}</h3>
+    <p class="muted">{{ item['description'] }}</p>
+    <p><b>Location:</b> {{ item['location'] }}</p>
+    <form method="POST">
+        <label>Why do you think this item belongs to you?</label>
+        <textarea name="message" required></textarea>
+        <div class="actions"><button class="btn btn-primary" type="submit">Submit Claim</button><a class="btn btn-secondary" href="{{ url_for('items') }}">Cancel</a></div>
+    </form>
+</div>
+{% endblock %}

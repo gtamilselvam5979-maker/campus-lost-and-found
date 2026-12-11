@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Report Item{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>Report Lost / Found Item</h1>
+    <form action="{{ url_for('add_item') }}" method="POST" enctype="multipart/form-data">
+        <label>Item Name</label><input type="text" name="item_name" required>
+        <label>Description</label><textarea name="description" required></textarea>
+        <div class="form-row">
+            <div><label>Category</label>
+                <select name="category" required>
+                    <option value="">Select</option><option>Electronics</option><option>Accessories</option><option>Books</option><option>Documents</option><option>Others</option>
+                </select>
+            </div>
+            <div><label>Report Type</label>
+                <select name="item_type" required><option value="">Select</option><option>Lost</option><option>Found</option></select>
+            </div>
+        </div>
+        <label>Location</label><input type="text" name="location" required>
+        <label>Date</label><input type="date" name="item_date" required>
+        <label>Item Photo (optional)</label><input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp">
+        <p class="muted">JPG, JPEG, PNG or WEBP · Maximum 5 MB</p>
+        <div class="actions"><button class="btn btn-primary" type="submit">Submit Report</button><a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Cancel</a></div>
+    </form>
+</div>
+{% endblock %}

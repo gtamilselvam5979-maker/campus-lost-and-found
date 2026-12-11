@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+{% block title %}Smart Image Matching{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h1>Smart Image Matching</h1>
+    <p class="muted">
+        Upload an item photo to find visually similar items.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data">
+        <label>Select Item Photo</label>
+        <input
+            type="file"
+            name="photo"
+            accept=".jpg,.jpeg,.png,.webp"
+            required
+        >
+
+        <div class="actions">
+            <button class="btn btn-primary" type="submit">
+                Find Similar Items
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if matches is not none %}
+<h2>Matching Results</h2>
+
+{% for item in matches %}
+<article class="item-card">
+    {% if item.image_filename %}
+    <img
+        src="{{ url_for('uploaded_file', filename=item.image_filename) }}"
+        alt="Matched item photo"
+    >
+    {% endif %}
+
+    <div class="item-content">
+        <h3>{{ item.item_name }}</h3>
+        <p><b>Type:</b> {{ item.item_type }}</p>
+        <p><b>Location:</b> {{ item.location }}</p>
+        <p><b>Similarity:</b> {{ item.similarity }}%</p>
+    </div>
+</article>
+{% else %}
+<p class="empty">No similar items found.</p>
+{% endfor %}
+{% endif %}
+{% endblock %}

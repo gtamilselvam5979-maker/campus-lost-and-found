@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Feedback{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>Share Your Feedback</h1>
+    <p class="muted">Your feedback helps improve the campus portal.</p>
+    <form method="POST">
+        <label>Rating</label>
+        <select name="rating" required><option value="">Select rating</option><option value="5">5 - Excellent</option><option value="4">4 - Very Good</option><option value="3">3 - Good</option><option value="2">2 - Fair</option><option value="1">1 - Needs Improvement</option></select>
+        <label>Your Feedback</label><textarea name="message" required maxlength="1000"></textarea>
+        <div class="actions"><button class="btn btn-primary">Submit Feedback</button></div>
+    </form>
+</div>
+<h2 class="section-title">My Previous Feedback</h2>
+<div class="panel table-wrap">
+<table><thead><tr><th>Rating</th><th>Message</th><th>Date</th></tr></thead><tbody>
+{% for f in feedback_rows %}<tr><td>{{ f['rating'] }}/5</td><td>{{ f['message'] }}</td><td>{{ f['created_at'] }}</td></tr>
+{% else %}<tr><td colspan="3">No feedback submitted yet.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endblock %}

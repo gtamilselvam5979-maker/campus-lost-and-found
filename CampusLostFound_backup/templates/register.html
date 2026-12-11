@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Student Registration{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>Create Student Account</h1>
+    <form method="POST" action="{{ url_for('register') }}">
+        <label>Full Name</label><input type="text" name="name" required>
+        <label>Email</label><input type="email" name="email" required>
+        <label>Password (minimum 8 characters)</label><input type="password" name="password" minlength="8" required>
+        <div class="actions"><button class="btn btn-primary" type="submit">Register</button></div>
+    </form>
+    <p class="muted">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+</div>
+{% endblock %}

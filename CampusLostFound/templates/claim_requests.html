@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Requests on My Items{% endblock %}
+{% block content %}
+<h1>Claim Requests on My Items</h1>
+<div class="panel table-wrap">
+<table><thead><tr><th>Item</th><th>Claimant</th><th>Email</th><th>Message</th><th>Status</th><th>Decision</th></tr></thead><tbody>
+{% for claim in claims %}
+<tr>
+<td>{{ claim['item_name'] }}</td><td>{{ claim['claimant_name'] }}</td><td>{{ claim['claimant_email'] }}</td><td>{{ claim['message'] }}</td>
+<td><span class="badge {{ claim['status']|lower }}">{{ claim['status'] }}</span></td>
+<td>{% if claim['status'] == 'Pending' %}
+<form method="POST" action="{{ url_for('claim_decision', claim_id=claim['id']) }}" class="actions">
+<button class="btn btn-success" name="decision" value="Approved">Approve</button>
+<button class="btn btn-danger" name="decision" value="Rejected">Reject</button>
+</form>{% else %}Processed{% endif %}</td>
+</tr>
+{% else %}<tr><td colspan="6">No claim requests received.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endblock %}

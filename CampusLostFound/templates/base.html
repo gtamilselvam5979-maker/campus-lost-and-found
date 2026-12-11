@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}CampusFind | Lost & Found Portal{% endblock %}</title>
+
+    <meta name="theme-color" content="#0f172a">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+<header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-icon">C</span>
+        Campus<span>Find</span>
+    </a>
+
+    <nav>
+        {% if session.get('user_id') %}
+
+            {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('items') }}">Browse Items</a>
+                <a href="{{ url_for('profile') }}">Profile</a>
+                <a href="{{ url_for('feedback') }}">Feedback</a>
+            {% endif %}
+
+            <a href="{{ url_for('notifications') }}">
+                Notifications
+                {% if unread_notification_count %}
+                    <span class="count">{{ unread_notification_count }}</span>
+                {% endif %}
+            </a>
+
+            <a class="nav-logout" href="{{ url_for('logout') }}">Logout</a>
+
+        {% else %}
+
+            <a href="{{ url_for('login') }}">Login</a>
+            <a class="nav-cta" href="{{ url_for('register') }}">Get Started</a>
+
+        {% endif %}
+    </nav>
+</header>
+
+<main class="page">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-list">
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer class="footer">
+    <div class="footer-brand">Campus<span>Find</span></div>
+    <p>Connecting people with their lost belongings.</p>
+    <small>© 2026 Campus Lost and Found Portal · MCA Project</small>
+</footer>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>
